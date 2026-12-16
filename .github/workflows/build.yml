@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'sirat-track.zip'
+      - '.github/workflows/build.yml'
 
 jobs:
   build:
@@ -16,8 +17,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract Project
-        run: |
-          unzip -q sirat-track.zip -d source
+        run: unzip -q sirat-track.zip -d source
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -26,7 +26,10 @@ jobs:
           java-version: '17'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36-ext1" "build-tools;36.0.0"
 
       - name: Build APK
         working-directory: source
@@ -39,3 +42,4 @@ jobs:
         with:
           name: Sirat-Track-APK
           path: source/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
