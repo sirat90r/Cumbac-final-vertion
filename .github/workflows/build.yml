@@ -28,8 +28,8 @@ jobs:
       - name: Setup Android SDK
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-36-ext1" "build-tools;36.0.0"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" --install "platforms;android-36.1" "build-tools;36.0.0" "platform-tools"
 
       - name: Build APK
         working-directory: source
